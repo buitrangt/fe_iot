@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+    <div class="register-container container" style="text-align: center;">
+        <h2 class="section-title">Đăng ký</h2>
+        <form id="registerForm" class="card" style="width: 40%; text-align: center; margin-left: auto; margin-right: auto;">
+            <input type="text" id="newName" name="newName" placeholder="name" style="padding: 6px; border: 1px solid #2f527a;"><br><br>
+            <input type="text" id="newUsername" name="newUsername" placeholder="email" style="padding: 6px; border: 1px solid #2f527a;"><br><br>
+            <input type="password" id="newPassword" name="newPassword" placeholder="password" style="padding: 6px; border: 1px solid #2f527a;"><br><br>
+            <button class="btn" type="submit">Đăng ký</button>
+        </form>
+        <div id="registerMessage"></div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const newName = document.getElementById('newName').value;
+            const newUsername = document.getElementById('newUsername').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            const messageDiv = document.getElementById('registerMessage');
+            messageDiv.style.color = '';
+
+            // Validate
+            if (!newUsername || !newPassword) {
+                messageDiv.innerText = 'Vui lòng nhập email và mật khẩu!';
+                messageDiv.style.color = 'red';
+                return;
+            }
+
+            if (newPassword.length < 4) {
+                messageDiv.innerText = 'Mật khẩu phải có ít nhất 4 ký tự!';
+                messageDiv.style.color = 'red';
+                return;
+            }
+
+            const data = {
+                email: newUsername,
+                password: newPassword,
+                name: newName || ''
+            };
+
+            console.log('Sending register data:', data);
+
+            try {
+                const response = await fetch('http://localhost:3000/register', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                console.log('Register response:', response.status, result);
+
+                if (response.ok) {
+                    messageDiv.innerText = 'Đăng ký thành công! Chuyển hướng đến trang đăng nhập...';
+                    messageDiv.style.color = 'green';
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                } else {
+                    messageDiv.innerText = result.message || 'Đăng ký thất bại. ' + JSON.stringify(result);
+                    messageDiv.style.color = 'red';
+                }
+            } catch (error) {
+                console.error('Register error:', error);
+                messageDiv.innerText = 'Lỗi kết nối: ' + error.message;
+                messageDiv.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>

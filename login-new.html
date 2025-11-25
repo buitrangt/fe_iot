@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập</title>
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+    <div class="login-container container" style="text-align: center;">
+        <h2 class="section-title">Đăng nhập</h2>
+        <form id="loginForm" class="card" style="width: 40%; text-align: center; margin-left: auto; margin-right: auto;">
+            <input type="email" id="username" name="username" placeholder="Email" required style="padding: 6px; border: 1px solid #2f527a;"><br><br>
+            <input type="password" id="password" name="password" placeholder="Mật khẩu" required style="padding: 6px; border: 1px solid #2f527a;"><br><br>
+            <button class="btn" type="submit">Đăng nhập</button><br><br>
+        </form>
+        <p>Bạn chưa có tài khoản? <a href="/register-new.html" style="color: #2f527a;">Đăng ký ngay</a></p>
+        <div id="loginMessage" style="margin-top: 20px; font-weight: bold;"></div>
+    </div>
+
+    <script>
+        console.log('Login page loaded - v2.0');
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('Login form submitted!');
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const messageDiv = document.getElementById('loginMessage');
+            messageDiv.style.color = '';
+            messageDiv.textContent = '';
+
+            if (!username || !password) {
+                messageDiv.textContent = 'Vui lòng nhập email và mật khẩu!';
+                messageDiv.style.color = 'red';
+                return;
+            }
+
+            const data = {
+                email: username,
+                password: password
+            };
+
+            console.log('Sending login data:', data);
+            messageDiv.textContent = 'Đang đăng nhập...';
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                console.log('Login response:', result);
+
+                if (response.ok) {
+                    localStorage.setItem('loggedIn', 'true');
+                    localStorage.setItem('userId', result.id);
+                    messageDiv.textContent = 'Đăng nhập thành công!';
+                    messageDiv.style.color = 'green';
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 1000);
+                } else {
+                    messageDiv.textContent = result.message || 'Đăng nhập thất bại. Kiểm tra lại email hoặc mật khẩu.';
+                    messageDiv.style.color = 'red';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                messageDiv.textContent = 'Lỗi kết nối: ' + error.message;
+                messageDiv.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
